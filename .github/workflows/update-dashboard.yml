@@ -1,0 +1,70 @@
+name: Update dashboard from Excel
+
+on:
+  push:
+    branches: [main]
+    paths: ['reports/**.xlsx']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-dashboard
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+
+      - name: Convert the newest Excel report
+        run: |
+          newest=$(git ls-files -z 'reports/*.xlsx' | while IFS= read -r -d '' f; do
+            printf '%s\t%s\n' "$(git log -1 --format=%ct -- "$f")" "$f"
+          done | sort -n | tail -n 1 | cut -f 2-)
+          if [ -z "$newest" ]; then
+            echo "::error::No .xlsx file found in the reports folder."
+            exit 1
+          fi
+          echo "Using: $newest"
+          python scripts/etl_pipeline.py "$newest" data
+
+      - name: Check the numbers before publishing
+        run: |
+          python - <<'PY'
+          import json, sys
+          text = open('data/pipeline-data.generated.js', encoding='utf-8').read()
+          d = json.loads(text[text.index('{'):text.rindex('}') + 1])
+          bad = [k for k in ('weekly', 'pipeline', 'dead', 'status_log') if not d.get(k)]
+          for k in ('received', 'screened', 'passed', 'reached_out', 'underwritten'):
+              if not any(w.get(k) is not None for w in d['weekly']):
+                  bad.append('Pipeline Summary row: ' + k)
+          if bad:
+              sys.exit('::error::Dashboard not updated. Missing or empty: ' + ', '.join(bad))
+          print('Latest week:', max(w['week'] for w in d['weekly']))
+          PY
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/pipeline-data.generated.js
+          if git diff --cached --quiet; then
+            echo "The dashboard already has this data."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update dashboard data from Excel"
+            git push origin HEAD:main
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
