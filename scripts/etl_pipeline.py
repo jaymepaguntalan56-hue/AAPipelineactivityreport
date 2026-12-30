@@ -43,6 +43,13 @@ DATA = {}
 
 
 def dump(name, rows, sheet):
+    # rows that repeat exactly (for example a block pasted twice) are kept once
+    unique = list({json.dumps(r, sort_keys=True): r for r in reversed(rows)}.values())[::-1]
+    if len(unique) < len(rows):
+        print(f"{name}: skipped {len(rows) - len(unique)} exact repeats")
+    rows = unique
+    if name == "weekly" and len({r["week"] for r in rows}) < len(rows):
+        sys.exit("::error::Dashboard not updated. The same week appears twice in Pipeline Summary with different numbers.")
     DATA[name] = rows
     print(f"{name}: {len(rows)} rows from sheet '{sheet}'")
 
