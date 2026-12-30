@@ -1,0 +1,67 @@
+/**
+ * @file tokens.css
+ * @description Design tokens: typography, spacing, color palette (light and dark themes).
+ */
+
+/* ---------- theme tokens (light) ---------- */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+
+  --fs-caption: 12px;
+  --fs-body: 14px;
+  --fs-heading: 17px;
+  --fs-title: 28px;
+  --fw-medium: 600;
+
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 12px;
+  --gap-lg: 16px;
+  --gap-xl: 24px;
+  --pad-lg: 16px;
+  --radius: 8px;
+
+  --fg: #1f1e1c;
+  --fg-muted: #6b6a66;
+  --bg: #f7f6f3;
+  --panel: #ffffff;
+  --line: #e4e2dc;
+  --ok: #2e7d4f;
+  --bad: #b3261e;
+
+  --chart-1: #3b6fb6;
+  --chart-2: #c8653a;
+  --chart-3: #5a9a6e;
+  --chart-4: #8a62b0;
+  --chart-muted: #c9c6be;
+  --chart-grid: #ecebe6;
+  --chart-axis: #c9c6be;
+
+  --popover-bg: #ffffff;
+  --popover-border: #e4e2dc;
+  --shadow: 0 4px 16px rgba(0, 0, 0, .12);
+}
+
+/* ---------- theme tokens (dark) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #ecebe6;
+    --fg-muted: #a3a19b;
+    --bg: #1b1b19;
+    --panel: #252523;
+    --line: #3a3936;
+    --ok: #6cc28b;
+    --bad: #f08a82;
+    --chart-1: #6f9de0;
+    --chart-2: #e58a5f;
+    --chart-3: #7fc193;
+    --chart-4: #b392d6;
+    --chart-muted: #55534e;
+    --chart-grid: #33322f;
+    --chart-axis: #55534e;
+    --popover-bg: #2e2e2b;
+    --popover-border: #44433f;
+    --shadow: 0 4px 16px rgba(0, 0, 0, .5);
+  }
+}

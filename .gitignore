@@ -1,0 +1,15 @@
+# Source workbooks stay out of the repository (the site only needs data/pipeline-data.generated.js)
+*.xlsx
+*.xls
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node / editors / OS
+node_modules/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+{
+  "name": "pipeline-activity-dashboard",
+  "version": "1.1.0",
+  "description": "Interactive pipeline activity dashboard: deal screening, outreach, underwriting and Zoho CRM activity, built from the weekly Pipeline Activity Report.",
+  "private": true,
+  "scripts": {
+    "start": "npx live-server --port=5500 --open=index.html",
+    "build:data": "python scripts/etl_pipeline.py \"Pipeline_Activity_Report.xlsx\" data"
+  },
+  "keywords": ["dashboard", "d3", "data-visualization", "real-estate", "lihtc", "pipeline"],
+  "author": "",
+  "license": "UNLICENSED"
+}

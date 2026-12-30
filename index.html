@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipeline Activity Report</title>
+  <meta name="description" content="Interactive pipeline activity dashboard: deal screening, outreach, underwriting and Zoho CRM activity.">
+  <link rel="stylesheet" href="src/styles/tokens.css">
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+<div class="par">
+  <header id="top">
+    <h1>Pipeline Activity Report</h1>
+    <p class="par-lede" id="lede">From <span data-draw="val" data-source="range_totals" data-field="first_day" data-where="period=selected" data-fmt="date">—</span> to <span data-draw="val" data-source="range_totals" data-field="last_week" data-where="period=selected" data-fmt="date">—</span>, the team received <b data-draw="val" data-source="range_totals" data-field="received" data-where="period=selected">—</b> deals, screened <b data-draw="val" data-source="range_totals" data-field="screened" data-where="period=selected">—</b> and passed <b data-draw="val" data-source="range_totals" data-field="passed" data-where="period=selected">—</b> of them (<b data-draw="val" data-source="range_totals" data-field="pass_rate" data-where="period=selected" data-fmt="pct">—</b>), and underwrote <b data-draw="val" data-source="range_totals" data-field="underwritten" data-where="period=selected">—</b>.</p>
+    <p class="par-lede" id="lede-empty" hidden>No week of the weekly summary falls inside these dates yet. The Zoho Deals tab still shows what moved on each day.</p>
+  </header>
+
+  <!-- Tabs follow the workbook's sheets -->
+  <div class="par-tabbar">
+    <div class="par-tabs" role="tablist" aria-label="Report sheets">
+      <button type="button" class="par-tab is-on" role="tab" data-tab="report" aria-selected="true">Pipeline Report</button>
+      <button type="button" class="par-tab" role="tab" data-tab="zoho" aria-selected="false">Zoho Deals</button>
+      <button type="button" class="par-tab" role="tab" data-tab="dead" aria-selected="false">Dead Report</button>
+      <button type="button" class="par-tab" role="tab" data-tab="active" aria-selected="false">Active Pipeline</button>
+    </div>
+    <label class="par-toggle"><input type="checkbox" id="hide-zoho"> Hide Zoho Deals</label>
+  </div>
+
+  <!-- Date range (Pipeline Report and Zoho Deals tabs) -->
+  <section class="par-card" id="dates" aria-label="Date range">
+    <div class="par-controls">
+      <div class="par-presets" role="group" aria-label="Quick ranges">
+        <button type="button" class="par-chip" data-preset="week">Latest week</button>
+        <button type="button" class="par-chip" data-preset="4w">Last 4 weeks</button>
+        <button type="button" class="par-chip" data-preset="13w">Last 13 weeks</button>
+        <button type="button" class="par-chip" data-preset="ytd">Year to date</button>
+        <button type="button" class="par-chip" data-preset="since">Since last weekly report</button>
+        <button type="button" class="par-chip" data-preset="all">All dates</button>
+      </div>
+      <label class="par-field">From<input type="date" id="from" min="2020-01-01" max="2030-12-31"></label>
+      <label class="par-field">To<input type="date" id="to" min="2020-01-01" max="2030-12-31"></label>
+    </div>
+    <p class="par-muted par-range"><span data-draw="val" data-source="range_totals" data-field="weeks" data-where="period=selected">—</span> weeks selected, ending <span data-draw="val" data-source="range_totals" data-field="first_week" data-where="period=selected" data-fmt="date">—</span> through <span data-draw="val" data-source="range_totals" data-field="last_week" data-where="period=selected" data-fmt="date">—</span>. Changes compare with the same number of weeks just before.</p>
+  </section>
+
+  <!-- Sheet 1: Pipeline Report -->
+  <section class="par-panel" id="report" data-panel="report" role="tabpanel" aria-label="Pipeline Report">
+    <div class="par-tiles">
+      <div class="par-card par-tile"><div class="par-label">Deals received</div><span class="par-big" data-draw="val" data-source="range_totals" data-field="received" data-where="period=selected">—</span><span class="par-chg" data-draw="val" data-source="range_totals" data-field="received" data-where="period=change" data-fmt="chg">—</span><div class="par-muted"><span data-draw="val" data-source="range_totals" data-field="on_market" data-where="period=selected">—</span> on market · <span data-draw="val" data-source="range_totals" data-field="off_market" data-where="period=selected">—</span> off market</div></div>
+      <div class="par-card par-tile"><div class="par-label">Deals screened</div><span class="par-big" data-draw="val" data-source="range_totals" data-field="screened" data-where="period=selected">—</span><span class="par-chg" data-draw="val" data-source="range_totals" data-field="screened" data-where="period=change" data-fmt="chg">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">Passed screening</div><span class="par-big" data-draw="val" data-source="range_totals" data-field="passed" data-where="period=selected">—</span><span class="par-chg" data-draw="val" data-source="range_totals" data-field="passed" data-where="period=change" data-fmt="chg">—</span><div class="par-muted">Pass rate <span data-draw="val" data-source="range_totals" data-field="pass_rate" data-where="period=selected" data-fmt="pct">—</span></div></div>
+      <div class="par-card par-tile"><div class="par-label">Reached out</div><span class="par-big" data-draw="val" data-source="range_totals" data-field="reached_out" data-where="period=selected">—</span><span class="par-chg" data-draw="val" data-source="range_totals" data-field="reached_out" data-where="period=change" data-fmt="chg">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">Underwritten</div><span class="par-big" data-draw="val" data-source="range_totals" data-field="underwritten" data-where="period=selected">—</span><span class="par-chg" data-draw="val" data-source="range_totals" data-field="underwritten" data-where="period=change" data-fmt="chg">—</span><div class="par-muted"><span data-draw="val" data-source="range_totals" data-field="third_party_uw" data-where="period=selected">—</span> of <span data-draw="val" data-source="range_totals" data-field="third_party" data-where="period=selected">—</span> third-party deals</div></div>
+      <div class="par-card par-tile"><div class="par-label">Reviewed with IC</div><span class="par-big" data-draw="val" data-source="range_totals" data-field="ic_reviewed" data-where="period=selected">—</span><div class="par-muted"><span data-draw="val" data-source="range_totals" data-field="offered" data-where="period=selected">—</span> offered on</div></div>
+    </div>
+
+    <div class="par-grid2">
+      <div class="par-card">
+        <h2>Deal funnel</h2>
+        <p class="par-muted">Each stage as a share of deals received.</p>
+        <div class="par-hbars dash-skeleton" data-draw="funnel"></div>
+      </div>
+      <div class="par-card">
+        <h2>Screening outcome</h2>
+        <p class="par-muted">Status each deal was given at screening.</p>
+        <div class="par-hbars dash-skeleton" data-draw="outcomes"></div>
+      </div>
+      <div class="par-card">
+        <h2>Reached out by</h2>
+        <p class="par-muted">With Greg's and Brian's Zoho / manual split.</p>
+        <div class="par-hbars dash-skeleton" data-draw="outreach"></div>
+      </div>
+    </div>
+
+    <div class="par-card">
+      <div class="par-row">
+        <h2>Weekly trend</h2>
+        <label class="par-field">Metric
+          <select class="dash-select" id="metric" aria-label="Metric">
+            <option value="received">Deals received</option>
+            <option value="screened">Deals screened</option>
+            <option value="passed">Passed screening</option>
+            <option value="pass_rate">Pass rate</option>
+            <option value="reached_out">Reached out</option>
+            <option value="underwritten">Deals underwritten</option>
+            <option value="ic_reviewed">Reviewed with IC</option>
+            <option value="on_market">On-market deals</option>
+            <option value="off_market">Off-market deals</option>
+          </select>
+        </label>
+      </div>
+      <p class="par-muted">Weeks in your range are solid. Click a bar to show only that week.</p>
+      <div class="par-chart dash-skeleton" data-draw="trend"></div>
+    </div>
+
+    <div class="par-card">
+      <h2>Week by week</h2>
+      <p class="par-muted">Latest week first, with totals for the range.</p>
+      <div class="par-tablewrap">
+        <table class="par-table">
+          <thead><tr>
+            <th>Week ending</th><th class="n">Received</th><th class="n">On mkt</th><th class="n">Off mkt</th>
+            <th class="n">Screened</th><th class="n">Passed</th><th class="n">Failed</th><th class="n">Pass rate</th>
+            <th class="n">Reached out</th><th class="n">Underwritten</th><th class="n">IC</th><th class="n">Offered</th>
+          </tr></thead>
+          <tbody data-draw="weekly_rows"></tbody>
+          <tfoot data-draw="weekly_foot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sheet 2: Zoho Deals -->
+  <section class="par-panel" id="zoho" data-panel="zoho" role="tabpanel" aria-label="Zoho Deals" hidden>
+    <div>
+      <h2>Zoho Deals</h2>
+      <p class="par-muted par-flush">Every deal status change logged in Zoho, through <span data-draw="val" data-source="log_totals" data-field="max_date" data-where="period=all" data-fmt="date">—</span>, counted by the date of the change.</p>
+    </div>
+    <div class="par-tiles">
+      <div class="par-card par-tile"><div class="par-label">New deals logged</div><span class="par-big" data-draw="val" data-source="log_totals" data-field="new_deals" data-where="period=selected">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">Moved to Dead</div><span class="par-big" data-draw="val" data-source="log_totals" data-field="to_dead" data-where="period=selected">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">Moved to another stage</div><span class="par-big" data-draw="val" data-source="log_totals" data-field="to_other" data-where="period=selected">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">All status changes</div><span class="par-big" data-draw="val" data-source="log_totals" data-field="changes" data-where="period=selected">—</span></div>
+    </div>
+    <div class="par-card">
+      <div class="par-row"><h2>Changes over time</h2>
+        <div class="par-legend"><span><i class="sw-1"></i>New deals</span><span><i class="sw-2"></i>Moved to Dead</span><span><i class="sw-3"></i>Other stage</span></div>
+      </div>
+      <p class="par-muted">By day for ranges up to 45 days, by week (ending Friday) for longer ones.</p>
+      <div class="par-chart dash-skeleton" data-draw="log_chart"></div>
+    </div>
+    <div class="par-grid2">
+      <div class="par-card">
+        <h2>New status given</h2>
+        <p class="par-muted">Click a status to list those changes below.</p>
+        <div class="par-hbars dash-skeleton" data-draw="log_status"></div>
+      </div>
+      <div class="par-card">
+        <h2>“Need to contact” owner</h2>
+        <p class="par-muted">Only changes where Zoho names who should make contact.</p>
+        <div class="par-hbars dash-skeleton" data-draw="log_who"></div>
+      </div>
+    </div>
+    <div class="par-card">
+      <div class="par-row">
+        <h2>Status changes</h2>
+        <input type="search" class="par-search" id="log-q" placeholder="Search deal or status" aria-label="Search status changes">
+      </div>
+      <p class="par-muted" data-draw="log_count">—</p>
+      <div class="par-tablewrap">
+        <table class="par-table">
+          <thead><tr><th>Date</th><th>Deal</th><th>From</th><th>To</th><th>Market</th><th>Contact</th></tr></thead>
+          <tbody data-draw="log_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sheet 3: Dead Report -->
+  <section class="par-panel" id="dead" data-panel="dead" role="tabpanel" aria-label="Dead Report" hidden>
+    <div>
+      <h2>Dead Report</h2>
+      <p class="par-muted par-flush">Deals killed in this report's period, as listed on the workbook's Dead Report sheet. Click a reason to list its deals.</p>
+    </div>
+    <div class="par-card">
+      <h2>Why deals died</h2>
+      <div class="par-hbars dash-skeleton" data-draw="dead_reasons"></div>
+    </div>
+    <div class="par-card">
+      <div class="par-row">
+        <p class="par-muted par-flush" data-draw="dead_count">—</p>
+        <input type="search" class="par-search" id="dead-q" placeholder="Search deal, city, reason" aria-label="Search dead deals">
+      </div>
+      <div class="par-tablewrap">
+        <table class="par-table">
+          <thead><tr><th>Deal</th><th>Reason group</th><th>Reason given</th><th class="n">Units</th><th class="n">Acres</th><th class="n">Asking</th><th>City</th><th>State</th></tr></thead>
+          <tbody data-draw="dead_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sheet 4: Active Pipeline -->
+  <section class="par-panel" id="active" data-panel="active" role="tabpanel" aria-label="Active Pipeline" hidden>
+    <div>
+      <h2>Active Pipeline</h2>
+      <p class="par-muted par-flush">Every active deal on the workbook's Pipeline sheet, as of the report date. Click a status to filter, and a deal to read its next steps and notes.</p>
+    </div>
+    <div class="par-tiles">
+      <div class="par-card par-tile"><div class="par-label">Active deals</div><span class="par-big" data-draw="val" data-source="pipeline_totals" data-field="deals" data-where="scope=all">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">In Active Pursuit</div><span class="par-big" data-draw="val" data-source="pipeline_totals" data-field="active" data-where="scope=all">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">Units (where known)</div><span class="par-big" data-draw="val" data-source="pipeline_totals" data-field="units" data-where="scope=all">—</span></div>
+      <div class="par-card par-tile"><div class="par-label">Asking prices (where known)</div><span class="par-big" data-draw="val" data-source="pipeline_totals" data-field="asking" data-where="scope=all" data-fmt="money">—</span></div>
+    </div>
+    <div class="par-card">
+      <h2>Deals by status</h2>
+      <div class="par-hbars dash-skeleton" data-draw="pipe_status"></div>
+    </div>
+    <div class="par-card">
+      <div class="par-row">
+        <p class="par-muted par-flush" data-draw="pipe_count">—</p>
+        <input type="search" class="par-search" id="pipe-q" placeholder="Search deal, city, broker, tag" aria-label="Search pipeline">
+      </div>
+      <div class="par-tablewrap">
+        <table class="par-table">
+          <thead><tr><th>Deal</th><th>Status</th><th>Tag</th><th>Type</th><th class="n">Units</th><th class="n">Acres</th><th class="n">Asking</th><th>City</th><th>State</th><th>Broker</th></tr></thead>
+          <tbody data-draw="pipe_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <details id="notes">
+    <summary>How these numbers are worked out</summary>
+    <ul>
+      <li>Pipeline Report figures come straight from the workbook's Pipeline Summary sheet. A week counts when its week-ending date is inside the range.</li>
+      <li>Pass rate here is passed ÷ screened. The Excel “Passing Rate” row divides passed by failed, so it reads a little higher.</li>
+      <li>Reached out is the “Weekly Reached Out” row: screening team plus Greg plus Brian.</li>
+      <li>Zoho Deals counts rows of the Zoho Deals sheet by the date of their current status. A row with no previous status counts as a new deal logged.</li>
+      <li>Dead Report and Active Pipeline show the workbook's own sheets as of the report date; the date range doesn't change them. Reason groups are matched from the words of each reason.</li>
+    </ul>
+  </details>
+
+  <footer class="par-muted" data-draw="footer">—</footer>
+</div>
+
+<!-- Vendor -->
+<script src="vendor/d3/d3.v7.min.js"></script>
+<!-- Data (generated by scripts/etl_pipeline.py) -->
+<script src="data/pipeline-data.generated.js"></script>
+<!-- Application -->
+<script src="src/core/store.js"></script>
+<script src="src/utils/formatters.js"></script>
+<script src="src/services/metrics.service.js"></script>
+<script src="src/controllers/filters.controller.js"></script>
+<script src="src/controllers/tabs.controller.js"></script>
+<script src="src/components/kpi-cards.js"></script>
+<script src="src/components/bar-lists.js"></script>
+<script src="src/components/charts.js"></script>
+<script src="src/components/tables.js"></script>
+</body>
+</html>
